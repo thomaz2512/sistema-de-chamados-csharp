@@ -1,0 +1,206 @@
+@* Painel para a reunião semanal. Tudo é montado no servidor (sem JavaScript):
+   os "gráficos" são barras de HTML com largura em %, e o número sempre aparece escrito
+   ao lado, para não depender só da cor ou do tamanho da barra.
+   Para imprimir ou salvar em PDF: Ctrl+P no navegador (o CSS de impressão esconde menu e filtros). *@
+@model PainelDeChamados
+@{
+    ViewData["Title"] = "Painel";
+}
+
+<div class="cabecalho">
+    <h1>Painel de chamados</h1>
+</div>
+<p class="painel-periodo">
+    Período: últimos @Model.Dias dias (de @TextosDaTela.Data(Model.Inicio) até agora).
+    Gerado em @TextosDaTela.Data(Model.GeradoEm).
+</p>
+
+@* Filtro de período pela query string (/Painel?dias=30), como o filtro da lista. *@
+<form class="filtro nao-imprimir" method="get" asp-action="Index">
+    <label for="dias">Período</label>
+    <select id="dias" name="dias">
+        @foreach (var periodo in Model.PeriodosPermitidos)
+        {
+            <option value="@periodo" selected="@(periodo == Model.Dias)">Últimos @periodo dias</option>
+        }
+    </select>
+    <button type="submit" class="botao">Atualizar</button>
+</form>
+
+<section class="painel-secao" aria-labelledby="titulo-resumo">
+    <h2 id="titulo-resumo">Resumo</h2>
+    <div class="cartoes">
+        <div class="cartao"><p class="cartao-numero" data-indicador="abertos-agora">@Model.AbertosAgora</p><p class="cartao-rotulo">Aguardando atendimento (Aberto)</p></div>
+        <div class="cartao"><p class="cartao-numero" data-indicador="em-andamento-agora">@Model.EmAndamentoAgora</p><p class="cartao-rotulo">Em andamento agora</p></div>
+        <div class="cartao"><p class="cartao-numero" data-indicador="abertos-no-periodo">@Model.AbertosNoPeriodo</p><p class="cartao-rotulo">Novos no período</p></div>
+        <div class="cartao"><p class="cartao-numero" data-indicador="encerrados-no-periodo">@Model.EncerradosNoPeriodo</p><p class="cartao-rotulo">Encerrados no período</p></div>
+        <div class="cartao"><p class="cartao-numero" data-indicador="sla-cumprido">@TextosDaTela.Porcentagem(Model.EncerradosNoPrazoNoPeriodo, Model.EncerradosNoPeriodo)</p><p class="cartao-rotulo">SLA cumprido (encerrados no período)</p></div>
+        <div class="cartao cartao-alerta"><p class="cartao-numero" data-indicador="atrasados-agora">@Model.AtrasadosAgora</p><p class="cartao-rotulo">Atrasados (abertos + em andamento)</p></div>
+        <div class="cartao cartao-aviso"><p class="cartao-numero" data-indicador="vencem-24h">@Model.VencemEm24Horas</p><p class="cartao-rotulo">Vencem nas próximas 24 h</p></div>
+    </div>
+</section>
+
+<section class="painel-secao" aria-labelledby="titulo-discutir">
+    <h2 id="titulo-discutir">Para discutir na reunião</h2>
+    @if (Model.ParaDiscutir.Count == 0)
+    {
+        <p class="vazio">Nenhum chamado atrasado ou vencendo nas próximas 24 horas.</p>
+    }
+    else
+    {
+        <div class="tabela-rolagem">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th scope="col">Nº</th>
+                        <th scope="col">Título</th>
+                        <th scope="col">Prioridade</th>
+                        <th scope="col">Analista</th>
+                        <th scope="col">Prazo</th>
+                        <th scope="col">SLA</th>
+                        <th scope="col">Dias de atraso</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.ParaDiscutir)
+                    {
+                        <tr>
+                            <td>@item.Chamado.Id</td>
+                            <td><a asp-controller="Chamados" asp-action="Detalhes" asp-route-id="@item.Chamado.Id">@item.Chamado.Titulo</a></td>
+                            <td>@TextosDaTela.Nome(item.Chamado.Prioridade)</td>
+                            <td>@(item.Chamado.Analista?.Nome ?? TextosDaTela.SemAnalista)</td>
+                            <td class="tempo">@TextosDaTela.Data(item.Chamado.PrazoSla)</td>
+                            <td><span class="etiqueta sla-@item.SituacaoSla.ToString().ToLowerInvariant()">@TextosDaTela.Nome(item.SituacaoSla)</span></td>
+                            <td>@(item.SituacaoSla == SituacaoDoSla.Atrasado ? TextosDaTela.Decimal(item.DiasDeAtraso) : "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="painel-secao" aria-labelledby="titulo-sla">
+    <h2 id="titulo-sla">SLA por prioridade</h2>
+    <div class="tabela-rolagem">
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th scope="col">Prioridade</th>
+                    <th scope="col">Prazo</th>
+                    <th scope="col">Encerrados no período</th>
+                    <th scope="col">No prazo</th>
+                    <th scope="col">Atrasados não encerrados</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var linha in Model.SlaPorPrioridade)
+                {
+                    <tr>
+                        <td><span class="etiqueta prioridade-@linha.Prioridade.ToString().ToLowerInvariant()">@TextosDaTela.Nome(linha.Prioridade)</span></td>
+                        <td>@TextosDaTela.Dias(linha.DiasDePrazo)</td>
+                        <td>@linha.Encerrados</td>
+                        <td>@TextosDaTela.Porcentagem(linha.NoPrazo, linha.Encerrados)</td>
+                        <td>@linha.AtrasadosAbertos</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="painel-secao" aria-labelledby="titulo-analistas">
+    <h2 id="titulo-analistas">Analistas</h2>
+    <div class="tabela-rolagem">
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th scope="col">Analista</th>
+                    <th scope="col">Encerrados no período</th>
+                    <th scope="col">No prazo</th>
+                    <th scope="col">Tempo médio de resolução (dias)</th>
+                    <th scope="col">Em atendimento agora</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var linha in Model.Analistas)
+                {
+                    <tr>
+                        <td>@linha.Nome @if (linha.Equipe is not null) { <span class="texto-apagado">(@linha.Equipe)</span> }</td>
+                        <td>@linha.Encerrados</td>
+                        <td>@TextosDaTela.Porcentagem(linha.NoPrazo, linha.Encerrados)</td>
+                        <td>@(linha.TempoMedioEmDias is double media ? TextosDaTela.Decimal(media) : "-")</td>
+                        <td>@linha.EmAtendimento</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="painel-secao" aria-labelledby="titulo-projetos">
+    <h2 id="titulo-projetos">Projetos com chamados abertos</h2>
+    @if (Model.Projetos.Count == 0)
+    {
+        <p class="vazio">Nenhum projeto com chamados abertos.</p>
+    }
+    else
+    {
+        <div class="tabela-rolagem">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th scope="col">Projeto</th>
+                        <th scope="col">Abertos</th>
+                        <th scope="col">Encerrados</th>
+                        <th scope="col">Total</th>
+                        <th scope="col">Progresso (encerrados / total)</th>
+                        <th scope="col">Atrasados</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var linha in Model.Projetos)
+                    {
+                        var progresso = PainelDeChamados.LarguraDaBarra(linha.Encerrados, linha.Total);
+                        <tr>
+                            <td><a asp-controller="Chamados" asp-action="Index" asp-route-projetoId="@linha.Id">@linha.Nome</a></td>
+                            <td>@linha.Abertos</td>
+                            <td>@linha.Encerrados</td>
+                            <td>@linha.Total</td>
+                            <td>
+                                <div class="barra-linha">
+                                    @* aria-hidden: o leitor de tela lê o número escrito ao lado, não a barra. *@
+                                    <div class="barra-fundo" aria-hidden="true"><div class="barra barra-progresso" style="width: @progresso%"></div></div>
+                                    <span class="barra-numero">@progresso%</span>
+                                </div>
+                            </td>
+                            <td>@linha.Atrasados</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="painel-secao" aria-labelledby="titulo-setores">
+    <h2 id="titulo-setores">Chamados não encerrados por setor do solicitante</h2>
+    @if (Model.AbertosPorSetor.Count == 0)
+    {
+        <p class="vazio">Nenhum chamado aberto.</p>
+    }
+    else
+    {
+        var maior = Model.AbertosPorSetor.Max(s => s.Abertos);
+        <ul class="barras">
+            @foreach (var linha in Model.AbertosPorSetor)
+            {
+                <li class="barra-linha">
+                    <span class="barra-rotulo">@linha.Setor</span>
+                    <div class="barra-fundo" aria-hidden="true"><div class="barra" style="width: @PainelDeChamados.LarguraDaBarra(linha.Abertos, maior)%"></div></div>
+                    <span class="barra-numero">@linha.Abertos</span>
+                </li>
+            }
+        </ul>
+    }
+</section>

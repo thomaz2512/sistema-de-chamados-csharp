@@ -1,0 +1,50 @@
+@* Layout: a "moldura" de todas as páginas (menu, mensagens, rodapé).
+   Cada view entra no lugar de @RenderBody(). No Laravel/Blade é o @extends('layouts.app')
+   com @yield('content'). Quem escolhe este layout é o Views/_ViewStart.cshtml. *@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Chamados de TI</title>
+    @* asp-append-version acrescenta um código ao endereço do CSS; quando o arquivo muda,
+       o navegador baixa a versão nova em vez de usar a antiga do cache. *@
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="topo">
+        <nav class="menu" aria-label="Menu principal">
+            @* asp-controller + asp-action: o Razor monta o endereço (/Chamados/Criar) a partir das rotas.
+               Se a rota mudar, os links acompanham. *@
+            <a class="menu-marca" asp-controller="Chamados" asp-action="Index">Chamados de TI</a>
+            <a asp-controller="Chamados" asp-action="Index">Lista de chamados</a>
+            <a asp-controller="Chamados" asp-action="Criar">Novo chamado</a>
+            <a asp-controller="Painel" asp-action="Index">Painel</a>
+            <a asp-controller="Analistas" asp-action="Index">Analistas</a>
+            <a asp-controller="Projetos" asp-action="Index">Projetos</a>
+        </nav>
+    </header>
+
+    <main class="conteudo">
+        @* Mensagens do PRG: gravadas no TempData antes do redirecionamento e lidas aqui uma vez.
+           ViewData[ChaveErro] cobre o erro mostrado na mesma requisição (ex.: filtro inválido). *@
+        @if (TempData[ChamadosController.ChaveSucesso] is string sucesso)
+        {
+            <p class="mensagem mensagem-sucesso" role="status">@sucesso</p>
+        }
+        @if ((TempData[ChamadosController.ChaveErro] ?? ViewData[ChamadosController.ChaveErro]) is string erro)
+        {
+            <p class="mensagem mensagem-erro" role="alert">@erro</p>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="rodape">
+        Projeto de estudo, só com dados fictícios. Roda só neste computador (não tem login).
+    </footer>
+
+    @* Os scripts de validação no navegador só entram nas páginas com formulário (section Scripts). *@
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

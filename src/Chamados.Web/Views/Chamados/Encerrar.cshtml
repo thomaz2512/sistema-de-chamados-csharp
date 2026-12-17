@@ -1,0 +1,48 @@
+@model EncerramentoFormulario
+@{
+    var chamado = Model.Chamado;
+    ViewData["Title"] = $"Encerrar chamado {chamado.Id}";
+}
+
+<h1>Encerrar chamado @chamado.Id</h1>
+
+@if (chamado.EstaEncerrado)
+{
+    <p class="mensagem mensagem-erro" role="alert">@Mensagens.ChamadoJaEncerrado</p>
+    <a class="botao" asp-action="Detalhes" asp-route-id="@chamado.Id">Voltar para o chamado</a>
+}
+else
+{
+    <p>Tem certeza que deseja encerrar o chamado <strong>@chamado.Titulo</strong>?
+       Depois de encerrado, ele não pode mais ser editado.</p>
+    <p><partial name="_Etiquetas" model="chamado" /></p>
+
+    @* A solução é obrigatória: explica ao solicitante o que foi feito.
+       asp-for="Solucao" gera o <label>, o name e mantém o texto digitado se der erro. *@
+    <form asp-action="Encerrar" asp-route-id="@chamado.Id" method="post" class="formulario">
+        <div asp-validation-summary="ModelOnly" class="mensagem mensagem-erro" role="alert"></div>
+
+        <div class="campo">
+            <label asp-for="AnalistaId"></label>
+            <select asp-for="AnalistaId" asp-items="Model.Analistas">
+                <option value="">Escolha...</option>
+            </select>
+            <span asp-validation-for="AnalistaId" class="erro-campo"></span>
+        </div>
+
+        <div class="campo">
+            <label asp-for="Solucao"></label>
+            <textarea asp-for="Solucao" rows="5"></textarea>
+            <span asp-validation-for="Solucao" class="erro-campo"></span>
+        </div>
+
+        <div class="acoes">
+            <button type="submit" class="botao botao-perigo">Sim, encerrar</button>
+            <a class="botao" asp-action="Detalhes" asp-route-id="@chamado.Id">Cancelar</a>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

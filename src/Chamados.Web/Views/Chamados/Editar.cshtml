@@ -1,0 +1,34 @@
+@model ChamadoFormulario
+@{
+    ViewData["Title"] = $"Editar chamado {Model.Id}";
+}
+
+<h1>Editar chamado @Model.Id</h1>
+<p>Solicitante: @Model.NomeDoSolicitante</p>
+
+@* Os erros gerais (ex.: "Este chamado está encerrado e não pode ser editado.")
+   aparecem aqui, vindos do ModelState.AddModelError no controller. *@
+<div asp-validation-summary="ModelOnly" class="mensagem mensagem-erro" role="alert"></div>
+
+@if (Model.EstaEncerrado)
+{
+    @* Chamado encerrado: não mostra o formulário, só o aviso acima. *@
+    <div class="acoes">
+        <a class="botao" asp-action="Detalhes" asp-route-id="@Model.Id">Voltar para o chamado</a>
+    </div>
+}
+else
+{
+    <form asp-action="Editar" asp-route-id="@Model.Id" method="post" class="formulario">
+        <partial name="_Formulario" model="Model" />
+
+        <div class="acoes">
+            <button type="submit" class="botao botao-principal">Salvar</button>
+            <a class="botao" asp-action="Detalhes" asp-route-id="@Model.Id">Cancelar</a>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

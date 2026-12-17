@@ -1,0 +1,58 @@
+@model Chamado
+@{
+    ViewData["Title"] = $"Chamado {Model.Id}";
+}
+
+<h1>Chamado @Model.Id: @Model.Titulo</h1>
+<p><partial name="_Etiquetas" model="Model" /></p>
+
+<dl class="detalhes">
+    <dt>Descrição</dt>
+    <dd>@(string.IsNullOrWhiteSpace(Model.Descricao) ? "-" : Model.Descricao)</dd>
+    <dt>Solicitante</dt>
+    <dd>@Model.Solicitante?.Nome (@Model.Solicitante?.Setor)</dd>
+    <dt>Analista</dt>
+    @* Chamados de antes do cadastro de analistas ficaram sem ele (NULL no banco). *@
+    <dd class="@(Model.Analista is null ? "sem-solucao" : "")">@(Model.Analista?.Nome ?? TextosDaTela.SemAnalista)</dd>
+    <dt>Projeto</dt>
+    <dd>@(Model.Projeto?.Nome ?? TextosDaTela.SemProjeto)</dd>
+    <dt>Aberto em</dt>
+    <dd>@TextosDaTela.Data(Model.DataAbertura)</dd>
+    <dt>Encerrado em</dt>
+    <dd>@TextosDaTela.Data(Model.DataEncerramento)</dd>
+    <dt>Tempo</dt>
+    <dd class="tempo">@TextosDaTela.TempoEmAberto(Model, DateTime.Now)</dd>
+    <dt>Prazo do SLA</dt>
+    <dd>@TextosDaTela.Data(Model.PrazoSla) (@TextosDaTela.Dias(Sla.DiasDePrazo(Model.Prioridade)) para prioridade @TextosDaTela.Nome(Model.Prioridade))</dd>
+    <dt>Situação do SLA</dt>
+    <dd><partial name="_EtiquetaSla" model="Model" /></dd>
+    @if (Model.EstaEncerrado)
+    {
+        @* Solução: o que foi feito para resolver. O @ do Razor escapa o HTML (um <script>
+           digitado aparece como texto). As quebras de linha ficam pelo CSS (white-space: pre-line),
+           sem Html.Raw. Chamados encerrados antes desta versão não têm solução (NULL). *@
+        <dt>Solução</dt>
+        @if (string.IsNullOrWhiteSpace(Model.Solucao))
+        {
+            <dd class="sem-solucao">@TextosDaTela.EncerradoSemSolucao</dd>
+        }
+        else
+        {
+            <dd class="solucao">@Model.Solucao</dd>
+        }
+    }
+</dl>
+
+<div class="acoes">
+    <a class="botao" asp-action="Index">Voltar para a lista</a>
+    @if (!Model.EstaEncerrado)
+    {
+        <a class="botao" asp-action="Editar" asp-route-id="@Model.Id">Editar</a>
+        <a class="botao botao-perigo" asp-action="Encerrar" asp-route-id="@Model.Id">Encerrar</a>
+    }
+    @if (Model.Situacao == Situacao.Aberto)
+    {
+        @* Leva para a página que pede o analista; quem muda os dados é o POST de lá. *@
+        <a class="botao botao-principal" asp-action="IniciarAtendimento" asp-route-id="@Model.Id">Iniciar atendimento</a>
+    }
+</div>

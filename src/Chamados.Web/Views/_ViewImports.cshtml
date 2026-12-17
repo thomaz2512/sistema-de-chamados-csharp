@@ -1,0 +1,8 @@
+@* Este arquivo vale para todas as views: os @using evitam repetir o namespace em cada .cshtml
+   e o @addTagHelper liga os tag helpers (asp-for, asp-action...). *@
+@using Chamados.Dominio
+@using Chamados.Web
+@using Chamados.Web.Controllers
+@using Chamados.Web.Models
+@using Chamados.Web.ViewModels
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers

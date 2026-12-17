@@ -1,0 +1,226 @@
+# Arquivo de requisições HTTP para testar a API sem tela.
+# No VS Code (extensão REST Client) ou no Rider/Visual Studio, clique em "Send Request".
+# Suba o app antes: dotnet run --project src/Chamados.Web --urls http://localhost:5080
+# Os dados ficam no SQLite (chamados.db): continuam lá depois de reiniciar o app.
+
+@base = http://localhost:5080
+
+### ---------- Solicitantes ----------
+
+### Lista todos (200)
+GET {{base}}/api/solicitantes
+
+### Busca por id (200, ou 404 se não existe)
+GET {{base}}/api/solicitantes/1
+
+### Cria (201 com Location)
+POST {{base}}/api/solicitantes
+Content-Type: application/json
+
+{
+  "nome": "Paulo Ramos",
+  "setor": "Logística"
+}
+
+### Cria sem nome (400)
+POST {{base}}/api/solicitantes
+Content-Type: application/json
+
+{
+  "nome": "",
+  "setor": "Logística"
+}
+
+### Edita (200)
+PUT {{base}}/api/solicitantes/3
+Content-Type: application/json
+
+{
+  "nome": "Marina Alves Costa",
+  "setor": "Compras"
+}
+
+### Exclui solicitante com chamados (409)
+DELETE {{base}}/api/solicitantes/1
+
+### Exclui solicitante sem chamados (204)
+# Não use a Marina (Id 3): ela é o exemplo do LEFT JOIN em sql/consultas.sql.
+# Primeiro cria um solicitante descartável; o "# @name" guarda a resposta
+# e a linha do DELETE usa o Id que o servidor devolveu.
+# @name descartavel
+POST {{base}}/api/solicitantes
+Content-Type: application/json
+
+{
+  "nome": "Solicitante Descartável",
+  "setor": "Teste"
+}
+
+###
+DELETE {{base}}/api/solicitantes/{{descartavel.response.body.$.id}}
+
+### ---------- Analistas ----------
+
+### Lista todos (200)
+GET {{base}}/api/analistas
+
+### Busca por id (200, ou 404 se não existe)
+GET {{base}}/api/analistas/1
+
+### Cria (201 com Location; equipe é opcional)
+POST {{base}}/api/analistas
+Content-Type: application/json
+
+{
+  "nome": "Analista Fictício",
+  "equipe": "Suporte N2"
+}
+
+### Cria sem nome (400)
+POST {{base}}/api/analistas
+Content-Type: application/json
+
+{
+  "equipe": "Suporte N1"
+}
+
+### ---------- Projetos ----------
+
+### Lista todos (200)
+GET {{base}}/api/projetos
+
+### Busca por id (200, ou 404 se não existe)
+GET {{base}}/api/projetos/2
+
+### Cria (201 com Location; nasce ativo)
+POST {{base}}/api/projetos
+Content-Type: application/json
+
+{
+  "nome": "Troca de monitores",
+  "descricao": "Monitores novos para o Comercial."
+}
+
+### ---------- Chamados ----------
+
+### Lista todos (200)
+GET {{base}}/api/chamados
+
+### Busca por id (200)
+GET {{base}}/api/chamados/1
+
+### Lista por situação com SQL puro + parâmetro (200; situação inválida dá 400)
+GET {{base}}/api/chamados/por-situacao/EmAndamento
+
+### Busca id que não existe (404)
+GET {{base}}/api/chamados/999
+
+### Cria (201 com Location; começa Aberto)
+POST {{base}}/api/chamados
+Content-Type: application/json
+
+{
+  "titulo": "Monitor piscando",
+  "descricao": "Começou hoje de manhã.",
+  "prioridade": "Alta",
+  "solicitanteId": 2,
+  "projetoId": 1
+}
+
+### Cria com projeto que não existe (400; sem "projetoId" o chamado fica sem projeto)
+POST {{base}}/api/chamados
+Content-Type: application/json
+
+{
+  "titulo": "Projeto errado",
+  "prioridade": "Baixa",
+  "solicitanteId": 2,
+  "projetoId": 99999
+}
+
+### Cria sem título (400)
+POST {{base}}/api/chamados
+Content-Type: application/json
+
+{
+  "titulo": "",
+  "prioridade": "Baixa",
+  "solicitanteId": 2
+}
+
+### Edita (200)
+PUT {{base}}/api/chamados/1
+Content-Type: application/json
+
+{
+  "titulo": "Impressora não imprime (2º andar)",
+  "descricao": "Erro de papel atolado.",
+  "prioridade": "Alta"
+}
+
+### Inicia o atendimento sem analista (400: o analista é obrigatório)
+POST {{base}}/api/chamados/1/iniciar-atendimento
+Content-Type: application/json
+
+{}
+
+### Inicia o atendimento (200; Aberto -> EmAndamento, com nomeDoAnalista na resposta)
+POST {{base}}/api/chamados/1/iniciar-atendimento
+Content-Type: application/json
+
+{
+  "analistaId": 1
+}
+
+### Encerra sem solução (400: a solução é obrigatória)
+POST {{base}}/api/chamados/1/encerrar
+Content-Type: application/json
+
+{}
+
+### Encerra com solução curta demais (400: mínimo de 10 caracteres)
+POST {{base}}/api/chamados/1/encerrar
+Content-Type: application/json
+
+{
+  "solucao": "ok",
+  "analistaId": 1
+}
+
+### Encerra sem analista (400: quem encerrou é obrigatório)
+POST {{base}}/api/chamados/1/encerrar
+Content-Type: application/json
+
+{
+  "solucao": "Troquei o cabo USB da impressora e imprimi uma página de teste."
+}
+
+### Encerra (200 com dataEncerramento, solucao, analista e situacaoSla)
+POST {{base}}/api/chamados/1/encerrar
+Content-Type: application/json
+
+{
+  "solucao": "Troquei o cabo USB da impressora e imprimi uma página de teste.",
+  "analistaId": 3
+}
+
+### Encerra de novo (409)
+POST {{base}}/api/chamados/1/encerrar
+Content-Type: application/json
+
+{
+  "solucao": "Tentando encerrar de novo com outra solução.",
+  "analistaId": 1
+}
+
+### Edita chamado encerrado (409)
+PUT {{base}}/api/chamados/1
+Content-Type: application/json
+
+{
+  "titulo": "Tentando editar",
+  "prioridade": "Baixa"
+}
+
+### Exclui (204)
+DELETE {{base}}/api/chamados/2

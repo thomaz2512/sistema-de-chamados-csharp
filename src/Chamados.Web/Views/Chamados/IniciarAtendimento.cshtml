@@ -1,0 +1,41 @@
+@model AtendimentoFormulario
+@{
+    var chamado = Model.Chamado;
+    ViewData["Title"] = $"Iniciar atendimento do chamado {chamado.Id}";
+}
+
+<h1>Iniciar atendimento do chamado @chamado.Id</h1>
+
+@if (chamado.Situacao != Situacao.Aberto)
+{
+    @* Só chamado Aberto pode iniciar atendimento. *@
+    <p class="mensagem mensagem-erro" role="alert">@(chamado.EstaEncerrado ? Mensagens.ChamadoEncerradoNaoPodeSerEditado : Mensagens.ChamadoJaEmAndamento)</p>
+    <a class="botao" asp-action="Detalhes" asp-route-id="@chamado.Id">Voltar para o chamado</a>
+}
+else
+{
+    <p><strong>@chamado.Titulo</strong></p>
+    <p><partial name="_Etiquetas" model="chamado" /></p>
+
+    @* O <form asp-action> coloca o campo escondido do anti-forgery sozinho. *@
+    <form asp-action="IniciarAtendimento" asp-route-id="@chamado.Id" method="post" class="formulario">
+        <div asp-validation-summary="ModelOnly" class="mensagem mensagem-erro" role="alert"></div>
+
+        <div class="campo">
+            <label asp-for="AnalistaId"></label>
+            <select asp-for="AnalistaId" asp-items="Model.Analistas">
+                <option value="">Escolha...</option>
+            </select>
+            <span asp-validation-for="AnalistaId" class="erro-campo"></span>
+        </div>
+
+        <div class="acoes">
+            <button type="submit" class="botao botao-principal">Iniciar atendimento</button>
+            <a class="botao" asp-action="Detalhes" asp-route-id="@chamado.Id">Cancelar</a>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,31 @@
+@model ProjetoFormulario
+@{
+    ViewData["Title"] = "Novo projeto";
+}
+
+<h1>Novo projeto</h1>
+
+<form asp-action="Criar" method="post" class="formulario">
+    <div asp-validation-summary="ModelOnly" class="mensagem mensagem-erro" role="alert"></div>
+
+    <div class="campo">
+        <label asp-for="Nome"></label>
+        <input asp-for="Nome" />
+        <span asp-validation-for="Nome" class="erro-campo"></span>
+    </div>
+
+    <div class="campo">
+        <label asp-for="Descricao"></label>
+        <textarea asp-for="Descricao" rows="3"></textarea>
+        <span asp-validation-for="Descricao" class="erro-campo"></span>
+    </div>
+
+    <div class="acoes">
+        <button type="submit" class="botao botao-principal">Salvar</button>
+        <a class="botao" asp-action="Index">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,32 @@
+@model ChamadoFormulario
+@{
+    ViewData["Title"] = "Novo chamado";
+}
+
+<h1>Novo chamado</h1>
+
+@* <form asp-action="Criar"> gera method="post", action="/Chamados/Criar"
+   e o campo escondido do anti-forgery. *@
+<form asp-action="Criar" method="post" class="formulario">
+    @* Resumo dos erros gerais (ModelOnly = só os que não são de um campo, como as regras do domínio). *@
+    <div asp-validation-summary="ModelOnly" class="mensagem mensagem-erro" role="alert"></div>
+
+    <partial name="_Formulario" model="Model" />
+
+    <div class="campo">
+        <label asp-for="SolicitanteId"></label>
+        <select asp-for="SolicitanteId" asp-items="Model.Solicitantes">
+            <option value="">Escolha...</option>
+        </select>
+        <span asp-validation-for="SolicitanteId" class="erro-campo"></span>
+    </div>
+
+    <div class="acoes">
+        <button type="submit" class="botao botao-principal">Salvar</button>
+        <a class="botao" asp-action="Index">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

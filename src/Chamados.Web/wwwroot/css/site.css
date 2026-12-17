@@ -1,0 +1,460 @@
+/* CSS próprio e simples (sem Bootstrap).
+   As cores ficam em variáveis (--nome) no :root, para trocar num lugar só. */
+:root {
+  --cor-texto: #222;
+  --cor-fundo: #f5f6f8;
+  --cor-borda: #d0d4da;
+  --cor-principal: #1f5fa8;
+  --cor-perigo: #b3261e;
+  --cor-sucesso-fundo: #e3f4e6;
+  --cor-sucesso-texto: #1b5e20;
+  --cor-erro-fundo: #fdecea;
+  --cor-erro-texto: #8a1c14;
+  --cor-texto-apagado: #666;
+}
+
+/* box-sizing: a largura passa a incluir borda e espaçamento (evita campos "vazando"). */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, Arial, sans-serif;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  line-height: 1.5;
+}
+
+/* ---------- Menu e layout ---------- */
+.topo {
+  background: var(--cor-principal);
+}
+
+/* flex-wrap: em tela estreita os links quebram linha em vez de sair da tela. */
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+}
+
+.menu a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.menu a:hover,
+.menu a:focus {
+  text-decoration: underline;
+}
+
+.menu-marca {
+  font-weight: bold;
+  margin-right: auto;
+}
+
+.conteudo {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.rodape {
+  max-width: 960px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Texto só para leitores de tela (ex.: "Ver chamado 5"), escondido da vista. */
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* ---------- Tabela ---------- */
+/* A rolagem fica só na tabela, nunca na página inteira, em telas estreitas. */
+.tabela-rolagem {
+  overflow-x: auto;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.tabela th,
+.tabela td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--cor-borda);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabela th {
+  background: #e9ecf0;
+}
+
+/* "Aberto há 12 dias" numa linha só, sem quebrar no meio da tabela. */
+.tempo {
+  white-space: nowrap;
+}
+
+.vazio {
+  padding: 1rem;
+  background: #fff;
+  border: 1px dashed var(--cor-borda);
+}
+
+/* ---------- Formulários ---------- */
+.filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.formulario {
+  max-width: 600px;
+}
+
+.campo {
+  margin-bottom: 1rem;
+}
+
+.campo label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 0.25rem;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  padding: 0.4rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+}
+
+/* Contorno visível ao navegar pelo teclado (Tab). */
+input:focus,
+select:focus,
+textarea:focus,
+.botao:focus {
+  outline: 2px solid var(--cor-principal);
+  outline-offset: 1px;
+}
+
+/* Erro de um campo. As classes input-validation-error e field-validation-error
+   são colocadas pelo ASP.NET Core (servidor) e pelo jQuery Validation (navegador). */
+.erro-campo,
+.field-validation-error {
+  color: var(--cor-erro-texto);
+  font-size: 0.9rem;
+}
+
+.input-validation-error {
+  border-color: var(--cor-perigo);
+}
+
+/* ---------- Botões ---------- */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.acoes form {
+  margin: 0;
+}
+
+.botao {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  border: 1px solid var(--cor-borda);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--cor-texto);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botao-principal {
+  background: var(--cor-principal);
+  border-color: var(--cor-principal);
+  color: #fff;
+}
+
+.botao-perigo {
+  background: var(--cor-perigo);
+  border-color: var(--cor-perigo);
+  color: #fff;
+}
+
+/* ---------- Mensagens de sucesso e erro ---------- */
+.mensagem {
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+}
+
+.mensagem-sucesso {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso-texto);
+}
+
+.mensagem-erro {
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro-texto);
+}
+
+.mensagem ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+/* O resumo de erros vem vazio quando está tudo certo: a classe validation-summary-valid
+   (do ASP.NET Core) indica isso, então escondemos a caixa. */
+.validation-summary-valid {
+  display: none;
+}
+
+/* ---------- Detalhes ---------- */
+.detalhes {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  background: #fff;
+  padding: 1rem;
+  border: 1px solid var(--cor-borda);
+}
+
+.detalhes dt {
+  font-weight: bold;
+}
+
+.detalhes dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Solução do chamado: pre-line mantém as quebras de linha digitadas (sem Html.Raw). */
+.detalhes .solucao {
+  white-space: pre-line;
+}
+
+/* Chamado encerrado antes de existir a solução: texto mais apagado. */
+.detalhes .sem-solucao {
+  color: var(--cor-texto-apagado);
+  font-style: italic;
+}
+
+/* ---------- Etiquetas: cor por situação e por prioridade ---------- */
+/* O nome da classe vem do enum na view: situacao-aberto, prioridade-alta etc. */
+.etiqueta {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.situacao-aberto { background: #dbe9fb; color: #0d3c78; }
+.situacao-emandamento { background: #fff1c7; color: #6b4e00; }
+.situacao-encerrado { background: #e2e3e5; color: #41464b; }
+
+.prioridade-baixa { background: #e6f4ea; color: #1b5e20; }
+.prioridade-media { background: #fff4e0; color: #8a4b00; }
+.prioridade-alta { background: #fdecea; color: #8a1c14; }
+
+/* ---------- SLA: etiqueta por situação (o texto sempre aparece, a cor só reforça) ---------- */
+.sla-dentrodoprazo { background: #e6f4ea; color: #1b5e20; }
+.sla-venceembreve { background: #fff1c7; color: #6b4e00; }
+.sla-atrasado { background: #fdecea; color: #8a1c14; font-weight: bold; }
+.sla-cumpridonoprazo { background: #e2e3e5; color: #1b5e20; }
+.sla-cumpridocomatraso { background: #e2e3e5; color: #8a1c14; }
+
+.texto-apagado {
+  color: var(--cor-texto-apagado);
+}
+
+/* Lista de projetos: link e botão lado a lado. */
+.acoes-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.acoes-linha form {
+  margin: 0;
+}
+
+/* ---------- Painel ---------- */
+.painel-periodo {
+  color: var(--cor-texto-apagado);
+}
+
+.painel-secao {
+  margin-top: 1.5rem;
+}
+
+/* Cartões: grid que se ajusta à largura (mínimo de 150px por cartão). */
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.cartao {
+  background: #fff;
+  border: 1px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-principal);
+  padding: 0.75rem;
+}
+
+.cartao p {
+  margin: 0;
+}
+
+.cartao-numero {
+  font-size: 2rem;
+  font-weight: bold;
+  line-height: 1.2;
+}
+
+.cartao-rotulo {
+  font-size: 0.9rem;
+  color: var(--cor-texto-apagado);
+}
+
+.cartao-alerta { border-left-color: var(--cor-perigo); }
+.cartao-aviso { border-left-color: #c99700; }
+
+/* Barras horizontais: rótulo, barra (largura em % no style) e o número escrito. */
+.barras {
+  list-style: none;
+  margin: 0;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--cor-borda);
+}
+
+.barra-linha {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+}
+
+.barra-rotulo {
+  flex: 0 0 10rem;
+  overflow-wrap: anywhere;
+}
+
+.barra-fundo {
+  flex: 1;
+  min-width: 80px;
+  height: 1rem;
+  background: #e9ecf0;
+  border-radius: 2px;
+}
+
+.barra {
+  height: 100%;
+  background: var(--cor-principal);
+  border-radius: 2px;
+}
+
+.barra-progresso {
+  background: var(--cor-sucesso-texto);
+}
+
+.barra-numero {
+  min-width: 3rem;
+  font-weight: bold;
+}
+
+/* ---------- Impressão (Ctrl+P ou "Salvar como PDF") ---------- */
+@media print {
+  /* Some com o que não serve no papel: menu, filtros e rodapé. */
+  .topo,
+  .nao-imprimir,
+  .rodape,
+  .mensagem {
+    display: none;
+  }
+
+  body {
+    background: #fff;
+    font-size: 11pt;
+  }
+
+  .conteudo {
+    max-width: none;
+    padding: 0;
+  }
+
+  /* Sem fundos pesados: cartões e tabelas só com borda. */
+  .cartao,
+  .barras,
+  .tabela,
+  .tabela th {
+    background: #fff;
+  }
+
+  .tabela-rolagem {
+    overflow: visible;
+  }
+
+  /* Links impressos ficam como texto normal. */
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Evita cortar uma seção ou uma linha da tabela no meio da página. */
+  .painel-secao,
+  .cartao,
+  .tabela tr {
+    break-inside: avoid;
+  }
+
+  h2 {
+    break-after: avoid;
+  }
+
+  /* As barras precisam de cor para aparecer; print-color-adjust pede ao navegador para mantê-las. */
+  .barra,
+  .barra-fundo {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

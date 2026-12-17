@@ -1,0 +1,38 @@
+@model List<Analista>
+@{
+    ViewData["Title"] = "Analistas";
+}
+
+<div class="cabecalho">
+    <h1>Analistas</h1>
+    <a class="botao botao-principal" asp-action="Criar">Novo analista</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="vazio">Nenhum analista cadastrado.</p>
+}
+else
+{
+    <div class="tabela-rolagem">
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th scope="col">Nº</th>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Equipe</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var analista in Model)
+                {
+                    <tr>
+                        <td>@analista.Id</td>
+                        <td>@analista.Nome</td>
+                        <td>@(analista.Equipe ?? TextosDaTela.SemEquipe)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

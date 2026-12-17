@@ -1,0 +1,72 @@
+@* @model diz qual é o tipo do objeto que o controller mandou com View(lista).
+   Dentro da view, esse objeto se chama Model (com M maiúsculo).
+   Razor: o @ troca do HTML para C#. Ex.: @chamado.Titulo escreve o valor já "escapado"
+   (um <script> digitado vira texto, não código), como o {{ }} do Blade. *@
+@model ListaDeChamados
+@{
+    ViewData["Title"] = "Chamados";
+}
+
+<div class="cabecalho">
+    <h1>Chamados</h1>
+    <a class="botao botao-principal" asp-action="Criar">Novo chamado</a>
+</div>
+
+@* Formulário GET: o filtro vai para a query string (/Chamados?situacao=EmAndamento),
+   então o endereço filtrado pode ser salvo ou compartilhado. GET não precisa de anti-forgery. *@
+<form class="filtro" method="get" asp-action="Index">
+    <label for="situacao">Situação</label>
+    <select id="situacao" name="situacao" asp-items="Model.Situacoes">
+        <option value="">Todas</option>
+    </select>
+    <label for="projetoId">Projeto</label>
+    <select id="projetoId" name="projetoId" asp-items="Model.Projetos">
+        <option value="">Todos</option>
+    </select>
+    <button type="submit" class="botao">Filtrar</button>
+</form>
+
+@{
+    // Todas as etiquetas de SLA da página usam o mesmo "agora" (lido no _EtiquetaSla).
+    ViewData[ChamadosController.ChaveAgora] = Model.Agora;
+}
+
+@if (Model.Chamados.Count == 0)
+{
+    <p class="vazio">Nenhum chamado encontrado.</p>
+}
+else
+{
+    <div class="tabela-rolagem">
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th scope="col">Nº</th>
+                    <th scope="col">Título</th>
+                    <th scope="col">Solicitante</th>
+                    <th scope="col">Situação e prioridade</th>
+                    <th scope="col">Abertura</th>
+                    <th scope="col">Tempo</th>
+                    <th scope="col">SLA</th>
+                    <th scope="col"><span class="oculto">Ações</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var chamado in Model.Chamados)
+                {
+                    <tr>
+                        <td>@chamado.Id</td>
+                        <td>@chamado.Titulo</td>
+                        <td>@chamado.Solicitante?.Nome</td>
+                        <td><partial name="_Etiquetas" model="chamado" /></td>
+                        <td>@TextosDaTela.Data(chamado.DataAbertura)</td>
+                        <td class="tempo">@TextosDaTela.TempoEmAberto(chamado, Model.Agora)</td>
+                        <td><partial name="_EtiquetaSla" model="chamado" /></td>
+                        @* asp-route-id vira o {id} da rota: /Chamados/Detalhes/5 *@
+                        <td><a asp-action="Detalhes" asp-route-id="@chamado.Id">Ver<span class="oculto"> chamado @chamado.Id</span></a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

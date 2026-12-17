@@ -1,0 +1,5 @@
+@* View parcial: um pedaço de HTML reaproveitado em várias telas (lista, detalhes, encerrar).
+   No Blade seria um @include('chamados._etiquetas'). A classe CSS muda a cor pela situação/prioridade. *@
+@model Chamado
+<span class="etiqueta situacao-@Model.Situacao.ToString().ToLowerInvariant()">@TextosDaTela.Nome(Model.Situacao)</span>
+<span class="etiqueta prioridade-@Model.Prioridade.ToString().ToLowerInvariant()">@TextosDaTela.Nome(Model.Prioridade)</span>

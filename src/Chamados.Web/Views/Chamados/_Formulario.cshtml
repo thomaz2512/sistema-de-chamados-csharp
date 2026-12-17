@@ -1,0 +1,34 @@
+@* Campos comuns de Criar e Editar.
+   asp-for="Titulo" liga o campo à propriedade do ViewModel: gera name="Titulo", o valor atual,
+   o <label> com o [Display(Name)] e os atributos de validação (data-val-*).
+   asp-validation-for mostra o erro daquele campo (do servidor ou do navegador). *@
+@model ChamadoFormulario
+
+<div class="campo">
+    <label asp-for="Titulo"></label>
+    <input asp-for="Titulo" />
+    <span asp-validation-for="Titulo" class="erro-campo"></span>
+</div>
+
+<div class="campo">
+    <label asp-for="Descricao"></label>
+    <textarea asp-for="Descricao" rows="4"></textarea>
+    <span asp-validation-for="Descricao" class="erro-campo"></span>
+</div>
+
+<div class="campo">
+    <label asp-for="Prioridade"></label>
+    <select asp-for="Prioridade" asp-items="Model.Prioridades">
+        <option value="">Escolha...</option>
+    </select>
+    <span asp-validation-for="Prioridade" class="erro-campo"></span>
+</div>
+
+@* Projeto é opcional: a opção vazia ("Nenhum") envia ProjetoId vazio, que vira null. *@
+<div class="campo">
+    <label asp-for="ProjetoId"></label>
+    <select asp-for="ProjetoId" asp-items="Model.Projetos">
+        <option value="">@TextosDaTela.SemProjeto</option>
+    </select>
+    <span asp-validation-for="ProjetoId" class="erro-campo"></span>
+</div>

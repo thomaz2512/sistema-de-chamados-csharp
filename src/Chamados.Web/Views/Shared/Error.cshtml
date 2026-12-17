@@ -1,0 +1,12 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Erro";
+}
+
+<h1>Ocorreu um erro</h1>
+<p>Não foi possível concluir o pedido. Tente de novo mais tarde.</p>
+
+@if (Model.ShowRequestId)
+{
+    <p>Código do pedido (para o suporte): <code>@Model.RequestId</code></p>
+}

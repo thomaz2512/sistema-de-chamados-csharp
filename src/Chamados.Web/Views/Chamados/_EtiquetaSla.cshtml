@@ -1,0 +1,9 @@
+@* Etiqueta do SLA: a cor vem da classe (sla-atrasado, sla-vence-em-breve...), mas o texto
+   sempre aparece escrito, para não depender só da cor. "agora" vem do ViewData para todas
+   as linhas da página usarem o mesmo momento. *@
+@model Chamado
+@{
+    var agora = ViewData[ChamadosController.ChaveAgora] as DateTime? ?? DateTime.Now;
+    var situacao = Model.SituacaoSla(agora);
+}
+<span class="etiqueta sla-@situacao.ToString().ToLowerInvariant()">@TextosDaTela.Nome(situacao)</span>
